@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Project Showcase</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbars & smooth transitions */
+        body {
+            background-color: #050507;
+            color: #f8fafc;
+        }
+        .card-hover {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.75);
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+        /* Fullscreen modal override */
+        .player-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-brand-100">
+
+    <!-- Top Navigation Bar (100% Ad-Free, Read-Only Classroom Header) -->
+    <header class="sticky top-0 z-30 bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i class="fa-solid fa-code text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Student Project Showcase</h1>
+                        <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/70">
+                            <i class="fa-solid fa-shield-heart text-[10px]"></i> Ad-Free Classroom
+                        </span>
+                    </div>
+                    <p class="text-xs text-neutral-400 hidden sm:block">Curated browser apps &amp; games published from our class GitHub repository</p>
+                </div>
+            </div>
+
+            <!-- GitHub Sync Status & Repository Settings Trigger (No Public Upload Button) -->
+            <div class="flex items-center gap-2.5">
+                <div id="sync-status" class="hidden sm:flex items-center gap-2 text-xs font-medium text-neutral-300 bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
+                    <span id="sync-text">Awaiting GitHub Repo</span>
+                </div>
+                <button id="refresh-repo-btn" title="Refresh projects from GitHub" class="p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 transition cursor-pointer">
+                    <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-sm"></i>
+                </button>
+                <button id="open-settings-btn" class="inline-flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-neutral-700/80 font-medium text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    <i class="fa-brands fa-github text-base"></i>
+                    <span class="hidden sm:inline">GitHub Source</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Showcase Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Search, Filter & Repository Info Bar -->
+        <div class="bg-neutral-950 rounded-2xl border border-neutral-800/90 p-4 sm:p-5 mb-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-xl">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search by project title, student author, or filename..." 
+                        class="w-full pl-10 pr-10 py-2.5 bg-black border border-neutral-800 rounded-xl text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+                    >
+                    <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 p-1">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Category Filter Pills & Project Counter -->
+                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+                    <div id="category-pills" class="inline-flex flex-wrap rounded-xl bg-black border border-neutral-800/80 p-1 text-xs font-medium">
+                        <button data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg bg-neutral-800 text-white shadow-sm transition cursor-pointer">
+                            All Projects
+                        </button>
+                    </div>
+                    <span id="project-count" class="text-xs font-semibold text-neutral-400 px-2">
+                        0 projects
+                    </span>
+                </div>
+            </div>
+
+            <!-- Instructor GitHub Publishing Status Bar -->
+            <div class="mt-4 pt-3.5 border-t border-neutral-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-neutral-400">
+                <div class="flex items-center gap-2 truncate">
+                    <i class="fa-solid fa-lock text-brand-500"></i>
+                    <span class="truncate">
+                        Instructor-only publishing via GitHub: <code id="repo-path-display" class="font-mono bg-black border border-neutral-800 px-2 py-0.5 rounded text-neutral-200">Not configured</code>
+                    </span>
+                </div>
+                <button id="open-guide-link" class="text-brand-400 hover:text-brand-300 font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shrink-0">
+                    <i class="fa-solid fa-gear"></i> Configure Repository &amp; Setup Guide
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Dark/Black Empty State Banner (Shown when 0 projects are fetched yet) -->
+        <div id="empty-banner" class="hidden mb-6 rounded-2xl border border-neutral-800 bg-black p-6 sm:p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-neutral-900 border border-neutral-800 text-neutral-400 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-brands fa-github text-2xl"></i>
+            </div>
+            <h2 id="empty-banner-title" class="text-base sm:text-lg font-bold text-white mb-1">No Projects Published Yet</h2>
+            <p id="empty-banner-desc" class="text-xs sm:text-sm text-neutral-400 max-w-xl mx-auto mb-5 leading-relaxed">
+                This showcase automatically loads paired <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.html</code> and <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.png</code> files from your GitHub repository's <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">projects/</code> folder.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="banner-config-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Connect GitHub Repository</span>
+                </button>
+                <button id="banner-reset-search-btn" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+                    <span>Clear Search Filter</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Projects Grid (Renders live GitHub projects OR sleek black empty slots) -->
+        <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards or black empty slots are dynamically injected here -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-neutral-950 border-t border-neutral-900 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+            <p>Student Project Showcase &bull; Read-only classroom showcase powered by GitHub.</p>
+            <p class="flex items-center gap-1.5 text-neutral-500">
+                <i class="fa-solid fa-shield-halved text-[11px]"></i> Sandboxed browser runner &bull; Zero ads or public uploads
+            </p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: GITHUB REPOSITORY SETTINGS & TEACHER PUBLISHING GUIDE        -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-neutral-950 w-full max-w-xl rounded-2xl shadow-2xl border border-neutral-800 overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-black border-b border-neutral-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-800 text-white flex items-center justify-center">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white">GitHub Repository Source</h2>
+                        <p class="text-xs text-neutral-400">Only files pushed to this repository appear on the website</p>
+                    </div>
+                </div>
+                <button id="close-settings-btn" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5">
+                <form id="github-settings-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="gh-owner" class="block text-xs font-semibold text-neutral-300 mb-1">GitHub Username / Org</label>
+                            <input 
+                                type="text" 
+                                id="gh-owner" 
+                                placeholder="e.g. mr-smith-cs" 
+                                class="w-full px-3.5 py-2 rounded-xl bg-black border border-neutral-800 text-sm text-white placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
+                            >
+                        </div>
+                        <div>
+                            <label for="gh-repo" class="block text-xs font-semibold text-neutral-300 mb-1">Repository Name</label>
+                            <input 
+                                type="text" 
+                                id="gh-repo" 
+                                placeholder="e.g. student-projects" 
+                                class="w-full px-3.5 py-2 rounded-xl bg-black border border-neutral-800 text-sm text-white placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="gh-branch" class="block text-xs font-semibold text-neutral-300 mb-1">Branch</label>
+                            <input 
+                                type="text" 
+                                id="gh-branch" 
+                                value="main"
+                                placeholder="main" 
+                                class="w-full px-3.5 py-2 rounded-xl bg-black border border-neutral-800 text-sm text-white placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
+                            >
+                        </div>
+                        <div>
+                            <label for="gh-folder" class="block text-xs font-semibold text-neutral-300 mb-1">Projects Folder Path</label>
+                            <input 
+                                type="text" 
+                                id="gh-folder" 
+                                value="projects"
+                                placeholder="projects" 
+                                class="w-full px-3.5 py-2 rounded-xl bg-black border border-neutral-800 text-sm text-white placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-1">
+                        <button type="button" id="cancel-settings-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-neutral-400 hover:text-white hover:bg-neutral-900 transition cursor-pointer">
+                            Close
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 transition cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>Fetch Projects</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Teacher Repository Structure & Metadata Guide -->
+                <div class="pt-4 border-t border-neutral-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">How to Publish via GitHub</h3>
+                        <button type="button" id="copy-config-snippet-btn" class="text-xs text-brand-400 hover:text-brand-300 font-medium cursor-pointer">
+                            <i class="fa-regular fa-copy mr-1"></i>Copy JS Config
+                        </button>
+                    </div>
+                    <p class="text-xs text-neutral-400 leading-relaxed">
+                        Push each student's <code class="font-mono text-neutral-200">.html</code> file and matching <code class="font-mono text-neutral-200">.png</code> thumbnail into your repository's <code class="font-mono text-neutral-200">projects/</code> folder:
+                    </p>
+                    <pre class="bg-black border border-neutral-800 rounded-xl p-3.5 font-mono text-xs text-neutral-300 overflow-x-auto leading-relaxed">your-repo/
+├── index.html          <span class="text-neutral-500"># This showcase website</span>
+└── projects/
+    ├── space_game.html <span class="text-emerald-400"># Student project webpage</span>
+    ├── space_game.png  <span class="text-emerald-400"># Matching icon thumbnail</span>
+    ├── solar_sim.html
+    └── solar_sim.png</pre>
+                    <p class="text-[11px] text-neutral-500 leading-relaxed">
+                        Optional HTML tags inside each student file are read automatically: <code class="font-mono text-neutral-300">&lt;title&gt;</code>, <code class="font-mono text-neutral-300">&lt;meta name="author" content="..."&gt;</code>, <code class="font-mono text-neutral-300">&lt;meta name="description" content="..."&gt;</code>, and <code class="font-mono text-neutral-300">&lt;meta name="category" content="..."&gt;</code>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: SANDBOXED BROWSER PROJECT PLAYER                             -->
+    <!-- ===================================================================== -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-xs">
+        <div id="player-container" class="bg-neutral-950 w-full max-w-6xl h-[88vh] rounded-2xl shadow-2xl border border-neutral-800 flex flex-col overflow-hidden transition-all duration-200">
+            
+            <!-- Browser Runner Top Bar -->
+            <div class="px-4 py-3 bg-black text-white border-b border-neutral-800 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="player-icon" src="" alt="Project icon" class="w-9 h-9 rounded-lg object-cover bg-neutral-900 border border-neutral-800 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 id="player-title" class="text-sm sm:text-base font-bold truncate">Project Title</h3>
+                            <span id="player-filename" class="hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-neutral-900 text-neutral-300 border border-neutral-800">file.html</span>
+                        </div>
+                        <p id="player-author" class="text-xs text-neutral-400 truncate">Student Project</p>
+                    </div>
+                </div>
+
+                <!-- Player Controls -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="player-restart-btn" title="Restart Project" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span class="hidden sm:inline">Restart</span>
+                    </button>
+                    <button id="player-source-btn" title="View HTML Source Code" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-code"></i>
+                        <span id="player-source-label" class="hidden sm:inline">View Source</span>
+                    </button>
+                    <button id="player-fullscreen-btn" title="Toggle Fullscreen" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <i id="player-fullscreen-icon" class="fa-solid fa-expand"></i>
+                        <span id="player-fullscreen-label" class="hidden md:inline">Fullscreen</span>
+                    </button>
+                    <button id="player-close-btn" title="Close Player" class="ml-1 w-8 h-8 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Iframe Sandbox & Source Viewer -->
+            <div class="relative flex-1 bg-black overflow-hidden">
+                <!-- Sandboxed Iframe -->
+                <iframe 
+                    id="project-iframe" 
+                    sandbox="allow-scripts allow-forms allow-modals" 
+                    class="w-full h-full border-0 bg-white"
+                    title="Student Project Runner"
+                ></iframe>
+
+                <!-- Source Code Drawer/Overlay -->
+                <div id="source-viewer" class="hidden absolute inset-0 bg-neutral-950 text-neutral-100 flex flex-col">
+                    <div class="px-4 py-2.5 bg-black border-b border-neutral-800 flex items-center justify-between text-xs">
+                        <span class="font-mono text-neutral-300"><i class="fa-brands fa-html5 text-orange-400 mr-1.5"></i>Source Code (<span id="source-line-count">0</span> lines)</span>
+                        <button id="copy-source-btn" class="px-3 py-1 rounded-md bg-brand-600 hover:bg-brand-500 text-white font-medium transition cursor-pointer">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy Code
+                        </button>
+                    </div>
+                    <pre class="flex-1 p-4 overflow-auto font-mono text-xs leading-relaxed text-emerald-300 select-all"><code id="source-code-content"></code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- GITHUB REPOSITORY FETCHER & SHOWCASE APPLICATION LOGIC                -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // TEACHER CONFIGURATION: Set your GitHub repository details below.
+        // If hosted on GitHub Pages (https://<user>.github.io/<repo>/), owner
+        // and repo are also detected automatically!
+        // =====================================================================
+        const DEFAULT_GITHUB_CONFIG = {
+            owner: 'YOUR_GITHUB_USERNAME',
+            repo: 'YOUR_REPO_NAME',
+            branch: 'main',
+            folder: 'projects'
+        };
+
+        // ---------------------------------------------------------------------
+        // 1. STATE & CONFIG RESOLUTION
+        // ---------------------------------------------------------------------
+        let githubConfig = resolveInitialConfig();
+        let fetchedProjects = [];
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let activePlayerProject = null;
+        let isLoadingRepo = false;
+
+        function resolveInitialConfig() {
+            // 1. Check URL query parameters (?owner=...&repo=...&branch=...&folder=...)
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('owner') && params.get('repo')) {
+                return {
+                    owner: params.get('owner').trim(),
+                    repo: params.get('repo').trim(),
+                    branch: (params.get('branch') || 'main').trim(),
+                    folder: (params.get('folder') || 'projects').replace(/^\/+|\/+$/g, '').trim()
+                };
+            }
+
+            // 2. Check saved settings in localStorage
+            try {
+                const saved = localStorage.getItem('student_showcase_gh_config');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.owner && parsed.repo) return parsed;
+                }
+            } catch (_) {}
+
+            // 3. Auto-detect if hosted directly on GitHub Pages (<owner>.github.io/<repo>)
+            const host = window.location.hostname;
+            if (host.endsWith('.github.io')) {
+                const detectedOwner = host.replace('.github.io', '');
+                const pathParts = window.location.pathname.split('/').filter(Boolean);
+                const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
+                return {
+                    owner: detectedOwner,
+                    repo: detectedRepo,
+                    branch: DEFAULT_GITHUB_CONFIG.branch,
+                    folder: DEFAULT_GITHUB_CONFIG.folder
+                };
+            }
+
+            // 4. Fallback to hardcoded teacher constants
+            return { ...DEFAULT_GITHUB_CONFIG };
+        }
+
+        function isConfigured(cfg) {
+            return Boolean(
+                cfg &&
+                cfg.owner &&
+                cfg.repo &&
+                cfg.owner !== 'YOUR_GITHUB_USERNAME' &&
+                cfg.repo !== 'YOUR_REPO_NAME'
+            );
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. FALLBACK DARK THUMBNAIL SVG (Used only if <name>.png is missing)
+        // ---------------------------------------------------------------------
+        function buildDarkFallbackThumbnail(label) {
+            const safeLabel = (label || 'HTML PROJECT').slice(0, 22).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250">
+                <rect width="400" height="250" fill="#09090b"/>
+                <rect x="16" y="16" width="368" height="218" rx="14" fill="none" stroke="#27272a" stroke-width="1.5" stroke-dasharray="6 6"/>
+                <text x="200" y="122" fill="#71717a" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">${safeLabel}</text>
+                <text x="200" y="146" fill="#52525b" font-family="sans-serif" font-size="11" text-anchor="middle">No matching .png icon found</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. AUTOMATIC GITHUB REPOSITORY FETCHER & HTML METADATA PARSER
+        // ---------------------------------------------------------------------
+        function getBaseName(filename) {
+            const idx = filename.lastIndexOf('.');
+            return idx === -1 ? filename : filename.slice(0, idx);
+        }
+
+        function formatTitleFromBaseName(baseName) {
+            return baseName
+                .replace(/[-_]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/\b\w/g, (c) => c.toUpperCase());
+        }
+
+        function parseHtmlMetadata(htmlText, fallbackBaseName) {
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+                const titleTag = doc.querySelector('title')?.textContent?.trim();
+                const authorMeta = doc.querySelector('meta[name="author"]')?.getAttribute('content')?.trim();
+                const descMeta = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim();
+                const categoryMeta = doc.querySelector('meta[name="category"]')?.getAttribute('content')?.trim();
+
+                return {
+                    title: titleTag || formatTitleFromBaseName(fallbackBaseName),
+                    studentName: authorMeta || 'Student Creator',
+                    description: descMeta || '',
+                    category: categoryMeta || ''
+                };
+            } catch (_) {
+                return {
+                    title: formatTitleFromBaseName(fallbackBaseName),
+                    studentName: 'Student Creator',
+                    description: '',
+                    category: ''
+                };
+            }
+        }
+
+        async function fetchProjectsFromGitHub() {
+            const repoDisplay = document.getElementById('repo-path-display');
+            const refreshIcon = document.getElementById('refresh-icon');
+
+            if (!isConfigured(githubConfig)) {
+                repoDisplay.textContent = 'Not configured (click "GitHub Source" to connect your repo)';
+                updateSyncBadge('idle', 'Repo Not Configured');
+                fetchedProjects = [];
+                renderProjects();
+                return;
+            }
+
+            const { owner, repo, branch, folder } = githubConfig;
+            const cleanFolder = (folder || '').replace(/^\/+|\/+$/g, '');
+            const displayPath = `${owner}/${repo}/${cleanFolder || '(root)'} (${branch})`;
+            repoDisplay.textContent = displayPath;
+
+            isLoadingRepo = true;
+            refreshIcon.classList.add('fa-spin');
+            updateSyncBadge('loading', 'Syncing GitHub...');
+            renderProjects();
+
+            try {
+                const apiPath = cleanFolder ? `/${encodeURIComponent(cleanFolder).replace(/%2F/g, '/')}` : '';
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents${apiPath}?ref=${encodeURIComponent(branch)}`;
+
+                const response = await fetch(apiUrl, {
+                    headers: { 'Accept': 'application/vnd.github.v3+json' }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error(`Folder "${cleanFolder || '/'}" or repository "${owner}/${repo}" not found (or repository is private).`);
+                    }
+                    throw new Error(`GitHub API error (${response.status})`);
+                }
+
+                const items = await response.json();
+                if (!Array.isArray(items)) {
+                    throw new Error('Configured GitHub path is a file, not a directory.');
+                }
+
+                // Index all .png files by lowercase base name so <name>.html pairs with <name>.png
+                const pngMap = new Map();
+                items.forEach((item) => {
+                    if (item.type === 'file' && item.name.toLowerCase().endsWith('.png')) {
+                        const base = getBaseName(item.name).toLowerCase();
+                        const rawPngUrl = item.download_url || `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${item.path}`;
+                        pngMap.set(base, rawPngUrl);
+                    }
+                });
+
+                // Find all .html files in the folder
+                const htmlFiles = items.filter(
+                    (item) => item.type === 'file' && item.name.toLowerCase().endsWith('.html')
+                );
+
+                // Fetch each .html file content so we can extract metadata & run it via sandboxed srcdoc
+                const loadedProjects = await Promise.all(
+                    htmlFiles.map(async (fileItem) => {
+                        const baseName = getBaseName(fileItem.name);
+                        const rawHtmlUrl = fileItem.download_url || `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${fileItem.path}`;
+                        const htmlResp = await fetch(rawHtmlUrl);
+                        const htmlContent = htmlResp.ok ? await htmlResp.text() : '<h1>Unable to load HTML file</h1>';
+                        const meta = parseHtmlMetadata(htmlContent, baseName);
+                        const matchedPngUrl = pngMap.get(baseName.toLowerCase()) || '';
+
+                        return {
+                            id: fileItem.sha || fileItem.name,
+                            baseName,
+                            fileName: fileItem.name,
+                            title: meta.title,
+                            studentName: meta.studentName,
+                            description: meta.description,
+                            category: meta.category,
+                            htmlContent,
+                            pngUrl: matchedPngUrl,
+                            hasMatchedPng: Boolean(matchedPngUrl),
+                            githubHtmlUrl: fileItem.html_url
+                        };
+                    })
+                );
+
+                fetchedProjects = loadedProjects;
+                updateSyncBadge('live', `Synced (${fetchedProjects.length})`);
+                rebuildCategoryPills();
+            } catch (err) {
+                console.error('GitHub fetch error:', err);
+                fetchedProjects = [];
+                updateSyncBadge('error', 'Sync Error');
+                showToast(err.message || 'Could not load projects from GitHub.', 'error');
+            } finally {
+                isLoadingRepo = false;
+                refreshIcon.classList.remove('fa-spin');
+                renderProjects();
+            }
+        }
+
+        function updateSyncBadge(state, label) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            if (!dot || !text) return;
+            text.textContent = label;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                state === 'live' ? 'bg-emerald-400' :
+                state === 'loading' ? 'bg-brand-400 animate-ping' :
+                state === 'error' ? 'bg-rose-500' : 'bg-neutral-500'
+            );
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. GALLERY RENDERING (BLACK EMPTY SLOTS WHEN EMPTY, CARDS WHEN LOADED)
+        // ---------------------------------------------------------------------
+        function rebuildCategoryPills() {
+            const container = document.getElementById('category-pills');
+            const categories = new Set();
+            fetchedProjects.forEach((p) => {
+                if (p.category) categories.add(p.category);
+            });
+
+            if (!categories.has(activeFilter)) {
+                activeFilter = 'all';
+            }
+
+            const allCategories = ['all', ...Array.from(categories)];
+            container.innerHTML = allCategories.map((cat) => {
+                const isActive = activeFilter === cat;
+                const label = cat === 'all' ? 'All Projects' : escapeHtml(cat);
+                return `<button data-filter="${escapeHtml(cat)}" class="filter-btn ${isActive ? 'active bg-neutral-800 text-white shadow-sm' : 'text-neutral-400 hover:text-white'} px-3 py-1.5 rounded-lg transition cursor-pointer">${label}</button>`;
+            }).join('');
+
+            container.querySelectorAll('.filter-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    rebuildCategoryPills();
+                    renderProjects();
+                });
+            });
+        }
+
+        function getFilteredProjects() {
+            return fetchedProjects.filter((proj) => {
+                if (activeFilter !== 'all' && proj.category !== activeFilter) return false;
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    return (
+                        (proj.title || '').toLowerCase().includes(q) ||
+                        (proj.studentName || '').toLowerCase().includes(q) ||
+                        (proj.description || '').toLowerCase().includes(q) ||
+                        (proj.baseName || '').toLowerCase().includes(q)
+                    );
+                }
+                return true;
+            });
+        }
+
+        function renderBlackEmptySlots(grid, count = 6) {
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'rounded-2xl bg-black border border-neutral-900 overflow-hidden flex flex-col select-none';
+                slot.innerHTML = `
+                    <div class="aspect-[16/10] bg-neutral-950 border-b border-neutral-900 flex flex-col items-center justify-center p-4 text-center">
+                        <div class="w-10 h-10 rounded-xl bg-black border border-neutral-800/80 text-neutral-700 flex items-center justify-center mb-2">
+                            <i class="fa-regular fa-file-code text-base"></i>
+                        </div>
+                        <span class="font-mono text-[11px] text-neutral-700">project_${i + 1}.html + .png</span>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="h-4 w-2/3 rounded bg-neutral-900/90"></div>
+                        <div class="h-3 w-1/3 rounded bg-neutral-900/60"></div>
+                        <div class="h-8 w-full rounded-xl bg-neutral-950 border border-neutral-900 mt-2"></div>
+                    </div>
+                `;
+                grid.appendChild(slot);
+            }
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const emptyBanner = document.getElementById('empty-banner');
+            const emptyTitle = document.getElementById('empty-banner-title');
+            const emptyDesc = document.getElementById('empty-banner-desc');
+            const bannerConfigBtn = document.getElementById('banner-config-btn');
+            const bannerResetSearchBtn = document.getElementById('banner-reset-search-btn');
+            const countLabel = document.getElementById('project-count');
+
+            // Loading skeleton state
+            if (isLoadingRepo) {
+                emptyBanner.classList.add('hidden');
+                countLabel.textContent = 'Syncing...';
+                renderBlackEmptySlots(grid, 6);
+                return;
+            }
+
+            const visible = getFilteredProjects();
+            countLabel.textContent = `${visible.length} ${visible.length === 1 ? 'project' : 'projects'}`;
+
+            // Empty gallery state: render dark/black empty slots where GitHub uploads will appear
+            if (visible.length === 0) {
+                emptyBanner.classList.remove('hidden');
+
+                if (fetchedProjects.length > 0 && searchQuery.trim() !== '') {
+                    emptyTitle.textContent = 'No Matching Projects Found';
+                    emptyDesc.textContent = 'No uploaded projects matched your current search or filter.';
+                    bannerConfigBtn.classList.add('hidden');
+                    bannerResetSearchBtn.classList.remove('hidden');
+                } else if (!isConfigured(githubConfig)) {
+                    emptyTitle.textContent = 'GitHub Repository Not Connected Yet';
+                    emptyDesc.innerHTML = 'Connect your GitHub repository to automatically display your uploaded <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.html</code> and <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.png</code> student projects in the black slots below.';
+                    bannerConfigBtn.classList.remove('hidden');
+                    bannerResetSearchBtn.classList.add('hidden');
+                } else {
+                    emptyTitle.textContent = 'Waiting for Your GitHub Uploads';
+                    emptyDesc.innerHTML = `Push <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.html</code> and <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">&lt;name&gt;.png</code> files into <code class="font-mono text-neutral-200 bg-neutral-900 px-1.5 py-0.5 rounded">${escapeHtml(githubConfig.owner)}/${escapeHtml(githubConfig.repo)}/${escapeHtml(githubConfig.folder || '')}</code> and they will automatically fill the spaces below.`;
+                    bannerConfigBtn.classList.remove('hidden');
+                    bannerResetSearchBtn.classList.add('hidden');
+                }
+
+                renderBlackEmptySlots(grid, 6);
+                return;
+            }
+
+            // Render actual student projects fetched from GitHub
+            emptyBanner.classList.add('hidden');
+            grid.innerHTML = '';
+
+            visible.forEach((project) => {
+                const card = document.createElement('article');
+                card.className = 'bg-neutral-950 rounded-2xl border border-neutral-800 overflow-hidden flex flex-col card-hover group';
+
+                const fallbackSrc = buildDarkFallbackThumbnail(project.baseName);
+                const thumbSrc = project.pngUrl || fallbackSrc;
+
+                const categoryBadge = project.category
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/80 text-brand-300 border border-neutral-700/80 backdrop-blur-xs">${escapeHtml(project.category)}</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <!-- Thumbnail Preview (<name>.png from GitHub) -->
+                    <div class="relative aspect-[16/10] bg-black overflow-hidden border-b border-neutral-900 cursor-pointer launch-trigger">
+                        <img 
+                            src="${thumbSrc}" 
+                            alt="${escapeHtml(project.title)} thumbnail" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            onerror="this.onerror=null;this.src='${fallbackSrc}'"
+                        >
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/45 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-200 bg-white text-black font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-play text-brand-600"></i> Run in Browser
+                            </span>
+                        </div>
+                        <div class="absolute top-3 left-3">
+                            ${categoryBadge}
+                        </div>
+                    </div>
+
+                    <!-- Card Details -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-bold text-white text-base leading-snug line-clamp-1">${escapeHtml(project.title)}</h3>
+                            <span class="font-mono text-[11px] text-neutral-400 bg-black border border-neutral-800 px-2 py-0.5 rounded shrink-0">${escapeHtml(project.baseName)}.html</span>
+                        </div>
+
+                        <p class="text-xs font-medium text-brand-400 mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-regular fa-circle-user"></i>
+                            <span>${escapeHtml(project.studentName)}</span>
+                        </p>
+
+                        <p class="text-xs text-neutral-400 leading-relaxed line-clamp-2 mb-4 flex-1">
+                            ${escapeHtml(project.description || 'Interactive web project published from our classroom GitHub repository.')}
+                        </p>
+
+                        <!-- Action Footer -->
+                        <div class="pt-3 border-t border-neutral-900 flex items-center justify-between gap-2">
+                            <button class="launch-trigger flex-1 inline-flex items-center justify-center gap-2 bg-neutral-900 hover:bg-brand-600 text-white border border-neutral-800 hover:border-brand-500 text-xs font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
+                                <i class="fa-solid fa-play text-[11px]"></i>
+                                <span>Launch Project</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelectorAll('.launch-trigger').forEach((el) => {
+                    el.addEventListener('click', () => openProjectPlayer(project));
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                ? 'bg-neutral-800 text-white border border-neutral-700'
+                : 'bg-emerald-600 text-white';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${colors} transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. GITHUB SETTINGS MODAL LOGIC
+        // ---------------------------------------------------------------------
+        const settingsModal = document.getElementById('settings-modal');
+
+        function openSettingsModal() {
+            document.getElementById('gh-owner').value = isConfigured(githubConfig) ? githubConfig.owner : '';
+            document.getElementById('gh-repo').value = isConfigured(githubConfig) ? githubConfig.repo : '';
+            document.getElementById('gh-branch').value = githubConfig.branch || 'main';
+            document.getElementById('gh-folder').value = githubConfig.folder ?? 'projects';
+
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        document.getElementById('github-settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const owner = document.getElementById('gh-owner').value.trim();
+            const repo = document.getElementById('gh-repo').value.trim();
+            const branch = document.getElementById('gh-branch').value.trim() || 'main';
+            const folder = document.getElementById('gh-folder').value.trim().replace(/^\/+|\/+$/g, '');
+
+            if (!owner || !repo) {
+                showToast('Please enter both your GitHub username and repository name.', 'error');
+                return;
+            }
+
+            githubConfig = { owner, repo, branch, folder };
+            try {
+                localStorage.setItem('student_showcase_gh_config', JSON.stringify(githubConfig));
+            } catch (_) {}
+
+            closeSettingsModal();
+            fetchProjectsFromGitHub();
+        });
+
+        document.getElementById('copy-config-snippet-btn').addEventListener('click', () => {
+            const owner = document.getElementById('gh-owner').value.trim() || githubConfig.owner;
+            const repo = document.getElementById('gh-repo').value.trim() || githubConfig.repo;
+            const branch = document.getElementById('gh-branch').value.trim() || 'main';
+            const folder = document.getElementById('gh-folder').value.trim() || 'projects';
+
+            const snippet = `const DEFAULT_GITHUB_CONFIG = {\n    owner: '${owner}',\n    repo: '${repo}',\n    branch: '${branch}',\n    folder: '${folder}'\n};`;
+            const textarea = document.createElement('textarea');
+            textarea.value = snippet;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('GitHub config snippet copied to clipboard!');
+        });
+
+        // ---------------------------------------------------------------------
+        // 6. SANDBOXED BROWSER PROJECT PLAYER
+        // ---------------------------------------------------------------------
+        const playerModal = document.getElementById('player-modal');
+        const playerContainer = document.getElementById('player-container');
+        const projectIframe = document.getElementById('project-iframe');
+        const sourceViewer = document.getElementById('source-viewer');
+        let showingSource = false;
+        let isFullscreen = false;
+
+        function openProjectPlayer(project) {
+            activePlayerProject = project;
+            showingSource = false;
+            isFullscreen = false;
+
+            playerContainer.classList.remove('player-fullscreen');
+            sourceViewer.classList.add('hidden');
+            document.getElementById('player-source-label').textContent = 'View Source';
+            document.getElementById('player-fullscreen-icon').className = 'fa-solid fa-expand';
+            document.getElementById('player-fullscreen-label').textContent = 'Fullscreen';
+
+            const fallbackSrc = buildDarkFallbackThumbnail(project.baseName);
+            const playerIcon = document.getElementById('player-icon');
+            playerIcon.onerror = () => { playerIcon.src = fallbackSrc; };
+            playerIcon.src = project.pngUrl || fallbackSrc;
+
+            document.getElementById('player-title').textContent = project.title;
+            document.getElementById('player-filename').textContent = `${project.baseName}.html`;
+            document.getElementById('player-author').textContent = `Created by ${project.studentName || 'Student'}`;
+
+            // Populate source viewer
+            const code = project.htmlContent || '';
+            document.getElementById('source-code-content').textContent = code;
+            document.getElementById('source-line-count').textContent = code.split('\n').length;
+
+            // Execute fetched GitHub HTML directly inside sandboxed iframe
+            projectIframe.srcdoc = code;
+
+            playerModal.classList.remove('hidden');
+            playerModal.classList.add('flex');
+        }
+
+        function closeProjectPlayer() {
+            playerModal.classList.add('hidden');
+            playerModal.classList.remove('flex');
+            projectIframe.srcdoc = '';
+            activePlayerProject = null;
+        }
+
+        document.getElementById('player-close-btn').addEventListener('click', closeProjectPlayer);
+
+        document.getElementById('player-restart-btn').addEventListener('click', () => {
+            if (!activePlayerProject) return;
+            projectIframe.srcdoc = '';
+            setTimeout(() => {
+                projectIframe.srcdoc = activePlayerProject.htmlContent;
+            }, 30);
+            showToast('Project restarted', 'info');
+        });
+
+        document.getElementById('player-source-btn').addEventListener('click', () => {
+            showingSource = !showingSource;
+            if (showingSource) {
+                sourceViewer.classList.remove('hidden');
+                document.getElementById('player-source-label').textContent = 'Live Preview';
+            } else {
+                sourceViewer.classList.add('hidden');
+                document.getElementById('player-source-label').textContent = 'View Source';
+            }
+        });
+
+        document.getElementById('player-fullscreen-btn').addEventListener('click', () => {
+            isFullscreen = !isFullscreen;
+            playerContainer.classList.toggle('player-fullscreen', isFullscreen);
+            document.getElementById('player-fullscreen-icon').className = isFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+            document.getElementById('player-fullscreen-label').textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+        });
+
+        document.getElementById('copy-source-btn').addEventListener('click', () => {
+            if (!activePlayerProject) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = activePlayerProject.htmlContent;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('HTML source code copied to clipboard!');
+        });
+
+        // ---------------------------------------------------------------------
+        // 7. UI EVENT LISTENERS & INITIALIZATION
+        // ---------------------------------------------------------------------
+        document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+        document.getElementById('open-guide-link').addEventListener('click', openSettingsModal);
+        document.getElementById('banner-config-btn').addEventListener('click', openSettingsModal);
+        document.getElementById('close-settings-btn').addEventListener('click', closeSettingsModal);
+        document.getElementById('cancel-settings-btn').addEventListener('click', closeSettingsModal);
+        document.getElementById('refresh-repo-btn').addEventListener('click', fetchProjectsFromGitHub);
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+            renderProjects();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderProjects();
+        });
+
+        document.getElementById('banner-reset-search-btn').addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            activeFilter = 'all';
+            rebuildCategoryPills();
+            renderProjects();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!playerModal.classList.contains('hidden')) closeProjectPlayer();
+                else if (!settingsModal.classList.contains('hidden')) closeSettingsModal();
+            }
+        });
+
+        // Boot showcase & automatically fetch from GitHub repository
+        fetchProjectsFromGitHub();
+    </script>
+</body>
+</html>
